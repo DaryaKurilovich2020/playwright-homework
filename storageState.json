@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://demo.playwright.dev",
+      "localStorage": [
+        {
+          "name": "react-todos",
+          "value": "[{\"id\":\"b0ca1aeb-b681-4762-9858-7d0aa6380247\",\"title\":\"Persistent task 1\",\"completed\":true},{\"id\":\"2962d89d-469b-4467-8452-0ebb75297ea7\",\"title\":\"Persistent task 2\",\"completed\":false}]"
+        }
+      ]
+    }
+  ]
+}
