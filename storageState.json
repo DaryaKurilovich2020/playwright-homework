@@ -6,7 +6,7 @@
       "localStorage": [
         {
           "name": "react-todos",
-          "value": "[{\"id\":\"04c0de2b-8590-44ae-aa92-d01805851ed2\",\"title\":\"Persistent task 1\",\"completed\":true},{\"id\":\"d1b6efc7-d82f-435f-9873-8aa3cb224969\",\"title\":\"Persistent task 2\",\"completed\":false}]"
+          "value": "[{\"id\":\"640695de-4a42-4688-b208-5b787614fc08\",\"title\":\"Persistent task 1\",\"completed\":true},{\"id\":\"7a293b22-a2a4-46cc-b037-592c4b26c796\",\"title\":\"Persistent task 2\",\"completed\":false}]"
         }
       ]
     }

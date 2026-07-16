@@ -1,13 +1,15 @@
-import {test as base, Page} from '@playwright/test';
+import {test as base} from '@playwright/test';
+import {ToDoPage} from "../pages/ToDoPage";
 
 type MyFixtures = {
-    todomvc: Page;
+    todoPage: ToDoPage;
 };
 
 export const test = base.extend<MyFixtures>({
-    todomvc: async ({page}, use) => {
-        await page.goto('https://demo.playwright.dev/todomvc/');
-        await use(page);
+    todoPage: async ({page}, use) => {
+        const todoPage = new ToDoPage(page);
+        await page.goto('/todomvc');
+        await use(todoPage);
     },
 });
 

@@ -1,121 +1,102 @@
 import {test, expect} from '../fixtures/todomvc.fixture'
 import {TODO_DATA} from './todomvc.testdata';
 
-test.describe('ToDoMvc web tests', () => {
-    test('should load correctly', async ({todomvc}) => {
-        await expect(todomvc.locator("h1")).toHaveText('todos');
-        await expect(todomvc.getByRole('textbox', {name: 'What needs to be done?'})).toBeVisible();
+test.describe('TodoMVC tests with POM', () => {
+    test('should load correctly', async ({todoPage}) => {
+        await expect(todoPage.header).toHaveText('todos');
+        await expect(todoPage.taskInput).toBeVisible();
     });
 
-    test('should add multiple tasks', async ({todomvc}) => {
+    test('should add multiple tasks', async ({todoPage}) => {
         const tasks = TODO_DATA.defaultTasks;
         const tasksCount = tasks.length;
         const tasksCountRegExp = new RegExp(`^${tasksCount} items? left$`);
-        const taskInput = todomvc.getByRole('textbox', {name: 'What needs to be done?'});
 
         for (const item of tasks) {
-            await taskInput.fill(item);
-            await todomvc.keyboard.press('Enter');
+            await todoPage.addItem(item);
         }
-
-        const tasksList = todomvc.getByTestId('todo-item');
+        const tasksList = todoPage.tasksList;
 
         await expect(tasksList).toHaveCount(tasks.length);
         await expect(tasksList).toHaveText(tasks);
 
-        const taskCounter = todomvc.getByTestId('todo-count');
-        await expect(taskCounter).toHaveText(tasksCountRegExp);
+        await expect(todoPage.tasksCounter).toHaveText(tasksCountRegExp);
     });
 
-    test('should set completed status to marked task and correctly filter tasks', async ({todomvc}) => {
+    test('should set completed status to marked task and correctly filter tasks', async ({todoPage}) => {
         const tasks = TODO_DATA.defaultTasks;
-        const taskInput = todomvc.getByRole('textbox', {name: 'What needs to be done?'});
 
         for (const item of tasks) {
-            await taskInput.fill(item);
-            await todomvc.keyboard.press('Enter');
+            await todoPage.addItem(item);
         }
 
         const firstTask = tasks[0];
         const activeTasks = tasks.slice(1);
 
-        const firstItemLocator = todomvc.getByTestId('todo-item').filter({hasText: firstTask});
+        const firstItemLocator = todoPage.getItemByName(firstTask);
 
-        await firstItemLocator.locator('input.toggle').click();
+        await todoPage.completeItem(firstTask);
 
         await expect(firstItemLocator).toHaveClass(/completed/);
 
-        const tasksList = todomvc.getByTestId('todo-item');
+        const tasksList = todoPage.tasksList;
 
-        await todomvc.getByRole("link", {name: 'Active'}).click();
+        await todoPage.switchToTab('Active');
         await expect(tasksList).toHaveCount(activeTasks.length);
         await expect(tasksList).toHaveText(activeTasks);
 
-        await todomvc.getByRole("link", {name: 'All'}).click();
+        await todoPage.switchToTab('All');
         await expect(tasksList).toHaveCount(tasks.length);
         await expect(tasksList).toHaveText(tasks);
     });
 
-    test('should edit existing task', async ({todomvc}) => {
+    test('should edit existing task', async ({todoPage}) => {
         const oldTask = TODO_DATA.editing.oldName;
         const updatedTask = TODO_DATA.editing.newName;
 
-        await todomvc.getByRole('textbox', {name: 'What needs to be done?'}).fill(oldTask);
-        await todomvc.keyboard.press('Enter');
+        await todoPage.addItem(oldTask);
+        await todoPage.editItem(oldTask, updatedTask);
 
-        const taskLocator = todomvc.getByTestId('todo-item');
-
-        await taskLocator.locator('label').dblclick();
-        await taskLocator.locator('input.edit').fill(updatedTask);
-        await todomvc.keyboard.press('Enter');
-
-        await expect(taskLocator.filter()).toBeVisible();
-        await expect(taskLocator).toHaveText(updatedTask);
+        await expect(todoPage.getItemByName(updatedTask)).toBeVisible();
+        await expect(todoPage.getItemByName(updatedTask)).toHaveText(updatedTask);
     });
 
-    test('should save application state', async ({todomvc, context}) => {
+    test('should save application state', async ({page, todoPage, context}) => {
         const tasksNames = TODO_DATA.persistentTasks;
-        const taskInput = todomvc.getByRole('textbox', {name: 'What needs to be done?'});
 
         for (const item of tasksNames) {
-            await taskInput.fill(item);
-            await todomvc.keyboard.press('Enter');
+            await todoPage.addItem(item);
         }
 
         const firstTask = tasksNames[0];
-        const firstItemLocator = todomvc.getByTestId('todo-item').filter({hasText: firstTask});
+        const firstItemLocator = todoPage.getItemByName(firstTask);
 
-        await firstItemLocator.locator('input.toggle').click();
+        await todoPage.completeItem(firstTask);
         await expect(firstItemLocator).toHaveClass(/completed/);
 
         await context.storageState({path: 'storageState.json'});
-        await todomvc.reload();
+        await page.reload();
 
-        const tasksList = todomvc.getByTestId('todo-item');
+        const tasksList = todoPage.tasksList;
 
         await expect(tasksList).toHaveCount(tasksNames.length);
         await expect(tasksList).toHaveText(tasksNames);
         await expect(firstItemLocator).toHaveClass(/completed/);
     });
 
-    test('should match screenshot', async ({todomvc}) => {
+    test('should match screenshot', async ({todoPage}) => {
         const tasks = TODO_DATA.persistentTasks;
-        const taskInput = todomvc.getByRole('textbox', {name: 'What needs to be done?'});
 
         for (const item of tasks) {
-            await taskInput.fill(item);
-            await todomvc.keyboard.press('Enter');
+            await todoPage.addItem(item);
         }
 
         const firstTask = tasks[0];
-
-        const firstItemLocator = todomvc.getByTestId('todo-item').filter({hasText: firstTask});
-
-        await firstItemLocator.locator('input.toggle').click();
+        const firstItemLocator = todoPage.getItemByName(firstTask);
+        await todoPage.completeItem(firstTask);
         await expect(firstItemLocator).toHaveClass(/completed/);
 
-        const tasksSection = todomvc.locator('section.main');
-        await expect(tasksSection).toHaveScreenshot();
+        await expect(todoPage.mainSection).toHaveScreenshot();
     });
 });
 
@@ -125,21 +106,18 @@ test.describe('ToDoMvc mobile tests', () => {
         viewport: {width: 390, height: 844}
     });
 
-    test('should display tasks correctly on mobile', async ({todomvc}) => {
+    test('should display tasks correctly on mobile', async ({todoPage}) => {
         const tasksNames = TODO_DATA.mobileTasks;
-        const taskInput = todomvc.getByRole('textbox', {name: 'What needs to be done?'});
 
         for (const item of tasksNames) {
-            await taskInput.fill(item);
-            await todomvc.keyboard.press('Enter');
+            await todoPage.addItem(item);
         }
 
-        const tasksList = todomvc.getByTestId('todo-item');
+        const tasksList = todoPage.tasksList;
 
         await expect(tasksList).toHaveCount(tasksNames.length);
         await expect(tasksList).toHaveText(tasksNames);
 
-        const tasksSection = todomvc.locator('section.main');
-        await expect(tasksSection).toHaveScreenshot();
+        await expect(todoPage.mainSection).toHaveScreenshot();
     })
 });
