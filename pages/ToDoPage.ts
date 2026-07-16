@@ -1,20 +1,21 @@
 import {Locator, Page} from "@playwright/test";
+import {ToDoList} from "../components/ToDoList";
 
 export class ToDoPage {
     private readonly page: Page;
     readonly taskInput: Locator;
-    readonly tasksList: Locator;
     readonly tasksCounter: Locator;
     readonly mainSection: Locator;
     readonly header: Locator;
+    readonly todoList: ToDoList;
 
     constructor(page: Page) {
         this.page = page;
         this.taskInput = page.getByRole('textbox', {name: 'What needs to be done?'});
-        this.tasksList = page.getByTestId('todo-item');
         this.tasksCounter = page.getByTestId('todo-count');
         this.mainSection = page.locator('section.main');
         this.header = page.locator('h1');
+        this.todoList = new ToDoList(page.locator('ul.todo-list'));
     }
 
     async addItem(item: string) {
@@ -22,25 +23,7 @@ export class ToDoPage {
         await this.page.keyboard.press('Enter');
     }
 
-    async completeItem(item: string) {
-        const itemLocator = this.getItemByName(item);
-        await itemLocator.getByRole('checkbox').click();
-
-    }
-
-    async editItem(oldItem: string, newItem: string) {
-        const taskLocator = this.getItemByName(oldItem);
-        await taskLocator.dblclick();
-        await taskLocator.getByRole('textbox').fill(newItem);
-        await this.page.keyboard.press('Enter');
-
-    }
-
     async switchToTab(tab: string) {
         await this.page.getByRole("link", {name: tab}).click();
-    }
-
-    getItemByName(item: string) {
-        return this.tasksList.filter({hasText: item});
     }
 }

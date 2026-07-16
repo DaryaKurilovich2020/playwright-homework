@@ -15,7 +15,7 @@ test.describe('TodoMVC tests with POM', () => {
         for (const item of tasks) {
             await todoPage.addItem(item);
         }
-        const tasksList = todoPage.tasksList;
+        const tasksList = todoPage.todoList.tasksList;
 
         await expect(tasksList).toHaveCount(tasks.length);
         await expect(tasksList).toHaveText(tasks);
@@ -33,13 +33,13 @@ test.describe('TodoMVC tests with POM', () => {
         const firstTask = tasks[0];
         const activeTasks = tasks.slice(1);
 
-        const firstItemLocator = todoPage.getItemByName(firstTask);
+        const firstItemLocator = todoPage.todoList.getItemByName(firstTask);
 
-        await todoPage.completeItem(firstTask);
+        await todoPage.todoList.completeItem(firstTask);
 
         await expect(firstItemLocator).toHaveClass(/completed/);
 
-        const tasksList = todoPage.tasksList;
+        const tasksList = todoPage.todoList.tasksList;
 
         await todoPage.switchToTab('Active');
         await expect(tasksList).toHaveCount(activeTasks.length);
@@ -55,10 +55,10 @@ test.describe('TodoMVC tests with POM', () => {
         const updatedTask = TODO_DATA.editing.newName;
 
         await todoPage.addItem(oldTask);
-        await todoPage.editItem(oldTask, updatedTask);
+        await todoPage.todoList.editItem(oldTask, updatedTask);
 
-        await expect(todoPage.getItemByName(updatedTask)).toBeVisible();
-        await expect(todoPage.getItemByName(updatedTask)).toHaveText(updatedTask);
+        await expect(todoPage.todoList.getItemByName(updatedTask)).toBeVisible();
+        await expect(todoPage.todoList.getItemByName(updatedTask)).toHaveText(updatedTask);
     });
 
     test('should save application state', async ({page, todoPage, context}) => {
@@ -69,15 +69,15 @@ test.describe('TodoMVC tests with POM', () => {
         }
 
         const firstTask = tasksNames[0];
-        const firstItemLocator = todoPage.getItemByName(firstTask);
+        const firstItemLocator = todoPage.todoList.getItemByName(firstTask);
 
-        await todoPage.completeItem(firstTask);
+        await todoPage.todoList.completeItem(firstTask);
         await expect(firstItemLocator).toHaveClass(/completed/);
 
         await context.storageState({path: 'storageState.json'});
         await page.reload();
 
-        const tasksList = todoPage.tasksList;
+        const tasksList = todoPage.todoList.tasksList;
 
         await expect(tasksList).toHaveCount(tasksNames.length);
         await expect(tasksList).toHaveText(tasksNames);
@@ -92,8 +92,8 @@ test.describe('TodoMVC tests with POM', () => {
         }
 
         const firstTask = tasks[0];
-        const firstItemLocator = todoPage.getItemByName(firstTask);
-        await todoPage.completeItem(firstTask);
+        const firstItemLocator = todoPage.todoList.getItemByName(firstTask);
+        await todoPage.todoList.completeItem(firstTask);
         await expect(firstItemLocator).toHaveClass(/completed/);
 
         await expect(todoPage.mainSection).toHaveScreenshot();
@@ -113,7 +113,7 @@ test.describe('ToDoMvc mobile tests', () => {
             await todoPage.addItem(item);
         }
 
-        const tasksList = todoPage.tasksList;
+        const tasksList = todoPage.todoList.tasksList;
 
         await expect(tasksList).toHaveCount(tasksNames.length);
         await expect(tasksList).toHaveText(tasksNames);
