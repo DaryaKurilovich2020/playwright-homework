@@ -1,5 +1,5 @@
 import {test, expect} from '../fixtures/todomvc.fixture'
-import {TODO_DATA} from './todomvc.testdata';
+import {TODO_DATA} from '../test-data/todomvc.testdata';
 
 test.describe('TodoMVC tests with POM', () => {
     test('should load correctly', async ({todoPage}) => {
